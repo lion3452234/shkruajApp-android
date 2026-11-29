@@ -1,0 +1,49 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ZIP entpacken und speichern
+        run: |
+          ZIP="$(ls -1 *.zip 2>/dev/null | head -n 1 || true)"
+          if [ -z "$ZIP" ]; then echo "Keine ZIP vorhanden"; exit 0; fi
+          TMP="$(mktemp -d)"
+          unzip -q "$ZIP" -d "$TMP"
+          test -f "$TMP/shkruajApp/settings.gradle.kts"
+          rm -rf app gradle fastlane "$TMP/shkruajApp/.github"
+          cp -a "$TMP/shkruajApp/." .
+          rm -f ./*.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Quellcode aus ZIP importiert"
+          git push
+
+      - uses: actions/setup-java@v4
+        if: hashFiles('settings.gradle.kts') != ''
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: hashFiles('settings.gradle.kts') != ''
+        with:
+          gradle-version: '8.9'
+
+      - name: App bauen
+        if: hashFiles('settings.gradle.kts') != ''
+        run: gradle assembleDebug assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('settings.gradle.kts') != ''
+        with:
+          name: shkruajApp-test-apk
+          path: app/build/outputs/apk/debug/*.apk
