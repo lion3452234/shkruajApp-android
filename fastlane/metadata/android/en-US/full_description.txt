@@ -1,0 +1,9 @@
+shkruajApp is a chat app. Enter a name, get an ID and share it with your contacts.
+
+* Text messages, voice messages and pictures
+* Delete messages for everyone
+* Light and dark mode
+* German, English, Spanish and Albanian
+* Bluetooth between paired phones (beta)
+
+Messages are transferred through the public service ntfy.sh and are subject to its limits. The encryption has not been independently audited.
